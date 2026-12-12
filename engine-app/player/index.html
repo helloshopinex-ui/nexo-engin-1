@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>Nexo Player</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: #05070a; overflow: hidden; }
+      #renderCanvas { width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+      #hud { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+      #loading {
+        position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 50% 45%, #12161d 0%, #05070a 70%);
+        color: #c7d0e0; font: 500 13px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        letter-spacing: 0.18em; text-transform: uppercase; z-index: 10; transition: opacity 0.4s ease;
+      }
+      #loading.hidden { opacity: 0; pointer-events: none; }
+      #paused {
+        position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+        flex-direction: column; gap: 10px; background: rgba(5, 8, 12, 0.72); z-index: 5;
+        color: #e8ecf4; font: 500 14px/1.5 ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.16em;
+      }
+      #paused small { color: #7e8a9e; letter-spacing: 0.06em; font-size: 12px; }
+      #err {
+        position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+        background: #3a1418; border: 1px solid #7d2733; color: #ffd9de; padding: 10px 14px;
+        border-radius: 8px; font: 500 12px/1.5 ui-sans-serif, system-ui, sans-serif; display: none; z-index: 20;
+      }
+      .brand { position: fixed; right: 14px; bottom: 12px; color: #4b5567; font: 600 10px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.28em; z-index: 3; }
+    </style>
+  </head>
+  <body>
+    <canvas id="renderCanvas" tabindex="0" aria-label="Game viewport"></canvas>
+    <div id="hud" role="status" aria-live="polite"></div>
+    <div id="loading">Loading</div>
+    <div id="paused" role="dialog" aria-label="Paused">PAUSED<small>Press Esc to resume</small></div>
+    <div id="err" role="alert"></div>
+    <div class="brand">NEXO</div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

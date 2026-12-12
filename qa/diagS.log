@@ -1,0 +1,5 @@
+selects: [{"label":"Sky preset","id":"sel-Sky-preset","val":"studio","opts":5},{"label":"Weather","id":"sel-Weather","val":"clear","opts":6},{"label":"Tone mapping","id":"sel-Tone-mapping","val":"ACES","opts":4},{"label":"Shadow quality","id":"sel-Shadow-quality","val":"2048","opts":3},{"label":"Backend","id":"sel-Backend","val":"auto","opts":3},{"label":"Quality","id":"sel-Quality","val":"high","opts":4},{"label":"Max texture size","id":"sel-Max-texture-size","val":"4096","opts":4},{"label":"Quality preset","id":"sel-Quality-preset","val":"high","opts":4},{"label":"Rendering backend","id":"sel-Rendering-backend","val":"auto","opts":3},{"label":"Max texture size","id":"sel-Max-texture-size","val":"4096","opts":4}]
+quality: high
+set: set
+quality after: low scale 0.65
+select val: low

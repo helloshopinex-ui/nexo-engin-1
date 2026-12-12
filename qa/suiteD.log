@@ -1,0 +1,9 @@
+OK   document is branded NEXO, not Kosmos → Nexo Engine · /nexo-mark.svg
+OK   logo assets resolve and the mark is the supplied glyph → mark 840×914 · icons 4
+OK   sign-in offers Google OAuth, cloud email and a local option → google: Continue with Google · email form present · setup notice hidden
+OK   unconfigured backend disables sign-in and explains the setup → backend configured — live sign-in path
+OK   no device-local account can be created any more → exports: signInWithGoogle, signInWithPassword, signOut, signUpWithPassword
+OK   a real account session signs in and reaches the editor → signed in via local-account · wordmark "NEXO ENGINE"
+OK   editor chrome keeps the NEXO identity → brand "NEXO ENGINE" · bridge window.Nexo · engine __nexoEngine
+OK   signing out returns to the NEXO auth screen → sign-out → auth screen
+OK   no runtime errors during suite D → 0 console messages

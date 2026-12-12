@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>সমুদ্রের পার — বান Realistic v7</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #071018; font-family: ui-sans-serif, system-ui, sans-serif; }
+      canvas { display: block; width: 100%; height: 100%; }
+      #hud {
+        position: fixed; left: 14px; bottom: 14px; color: #eaf4ff; font-size: 13px;
+        letter-spacing: .02em; text-shadow: 0 1px 6px rgba(0,0,0,.8); pointer-events: none;
+      }
+      #hud b { color: #7fd7ff; }
+      #banner {
+        position: fixed; left: 50%; top: 16px; transform: translateX(-50%);
+        background: rgba(6, 20, 32, .72); border: 1px solid rgba(127, 215, 255, .35);
+        color: #d8ecff; padding: 7px 14px; border-radius: 999px; font-size: 12px; letter-spacing: .04em;
+      }
+      button {
+        position: fixed; right: 14px; bottom: 14px; padding: 9px 14px; border-radius: 8px;
+        border: 1px solid rgba(127,215,255,.4); background: rgba(9, 30, 46, .85);
+        color: #d8ecff; font: 600 12px/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="sea"></canvas>
+    <div id="banner" data-testid="game-banner">সমুদ্রের পার · Realistic v7</div>
+    <div id="hud" data-testid="game-hud">সূর্য: <b id="sun">46°</b> · ঢেউ: <b id="waves">0.35</b> · ফ্রেম: <b id="frames">0</b></div>
+    <button id="boost" data-testid="game-boost">ঢেউ বাড়াও</button>
+
+    <script>
+      // A small, self-contained beach: sky gradient, sun, layered water bands and
+      // a glinting horizon that scrolls. No libraries — the point is that a single
+      // HTML file opens and runs on its own.
+      const canvas = document.getElementById('sea');
+      const ctx = canvas.getContext('2d');
+      let waves = 0.35;
+      let frames = 0;
+      let t = 0;
+
+      function resize() {
+        canvas.width = Math.max(320, Math.floor(canvas.clientWidth * devicePixelRatio));
+        canvas.height = Math.max(200, Math.floor(canvas.clientHeight * devicePixelRatio));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      document.getElementById('boost').addEventListener('click', () => {
+        waves = Math.min(1.4, waves + 0.18);
+        document.getElementById('waves').textContent = waves.toFixed(2);
+        console.log('waves boosted to', waves.toFixed(2));
+      });
+
+      function sky(w, h) {
+        const g = ctx.createLinearGradient(0, 0, 0, h * 0.55);
+        g.addColorStop(0, '#1b3f66');
+        g.addColorStop(0.45, '#4a7fae');
+        g.addColorStop(0.75, '#9dc4dd');
+        g.addColorStop(1, '#e2d4b8');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h * 0.55);
+
+        // Sun and its reflection column.
+        const sx = w * 0.68;
+        const sy = h * 0.2;
+        const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, h * 0.22);
+        halo.addColorStop(0, 'rgba(255, 246, 214, 0.95)');
+        halo.addColorStop(0.35, 'rgba(255, 226, 160, 0.35)');
+        halo.addColorStop(1, 'rgba(255, 226, 160, 0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, w, h * 0.55);
+        ctx.beginPath();
+        ctx.arc(sx, sy, h * 0.028, 0, Math.PI * 2);
+        ctx.fillStyle = '#fffdf2';
+        ctx.fill();
+        return { sx, sy };
+      }
+
+      function water(w, h, sun) {
+        const horizon = h * 0.55;
+        const g = ctx.createLinearGradient(0, horizon, 0, h);
+        g.addColorStop(0, '#2d5f7e');
+        g.addColorStop(0.3, '#1d4a66');
+        g.addColorStop(0.7, '#123347');
+        g.addColorStop(1, '#0a1f2c');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, horizon, w, h - horizon);
+
+        // Sun glitter: many short horizontal strokes, denser near the horizon.
+        for (let i = 0; i < 220; i++) {
+          const p = i / 220;
+          const y = horizon + Math.pow(p, 1.6) * (h - horizon);
+          const spread = 0.06 + p * 0.5;
+          const x = sun.sx + (Math.sin(i * 12.9898 + t * 2.1) * 0.5 + Math.sin(i * 7.13 - t) * 0.5) * w * spread;
+          const len = 2 + Math.random() * 16 * waves;
+          const alpha = (0.05 + Math.random() * 0.35) * (1 - p);
+          ctx.strokeStyle = `rgba(255, 233, 178, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1 + Math.random() * 1.4;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + len, y);
+          ctx.stroke();
+        }
+
+        // Swell lines.
+        for (let band = 0; band < 7; band++) {
+          const y = horizon + ((band + 1) / 8) * (h - horizon);
+          ctx.strokeStyle = `rgba(190, 226, 245, ${0.05 + band * 0.012})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 6) {
+            const y2 = y + Math.sin(x * 0.012 + t * 1.6 + band) * (4 + band * 2.2) * waves;
+            if (x === 0) ctx.moveTo(x, y2);
+            else ctx.lineTo(x, y2);
+          }
+          ctx.stroke();
+        }
+
+        // Foam on the shore.
+        const shore = h * 0.86;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 8) {
+          const y = shore + Math.sin(x * 0.02 + t * 2.2) * 10 * waves;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        const sand = ctx.createLinearGradient(0, shore, 0, h);
+        sand.addColorStop(0, '#e8d9b6');
+        sand.addColorStop(1, '#b9a074');
+        ctx.fillStyle = sand;
+        ctx.fill();
+
+        for (let x = 0; x <= w; x += 8) {
+          const y = shore + Math.sin(x * 0.02 + t * 2.2) * 10 * waves;
+          ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 8, y + 1);
+          ctx.stroke();
+        }
+      }
+
+      function frame() {
+        t += 0.016;
+        frames += 1;
+        const w = canvas.width;
+        const h = canvas.height;
+        const sun = sky(w, h);
+        water(w, h, sun);
+        if (frames % 10 === 0) document.getElementById('frames').textContent = String(frames);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+      console.log('somudrer-par-ban-realistic-v7 ready');
+    </script>
+  </body>
+</html>

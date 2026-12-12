@@ -1,0 +1,8 @@
+OK   both account paths are offered and labelled → Cloud account / This device
+OK   a device-local account is created without touching the network → hub: NEXO Local Studio Import New project Local QA Pr…
+OK   only a hash and salt are stored — never the password → PBKDF2-210000 · salt 24B · hash 44B
+OK   the local session survives a reload → restored to the hub (0 project card(s))
+OK   a wrong password is rejected and the right one signs in → wrong → "Wrong password." · right → hub
+OK   duplicate sign-up is refused → A local account with that email already exists on this device.
+OK   the settings panel reports the local account mode → Account tab: "Local account (this device)"
+OK   no runtime errors during suite F → 0 console messages

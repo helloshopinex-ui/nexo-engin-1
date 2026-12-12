@@ -1,0 +1,14 @@
+import { setup, signInAndCreateProject, waitForEngine } from './lib.mjs';
+const { browser, page, click, errs } = await setup();
+await signInAndCreateProject(page, click);
+await waitForEngine(page);
+const rightTab = (label) => page.evaluate((l) => { const b=[...document.querySelectorAll('.panel-right .tab')].find(t=>t.textContent.includes(l)); b&&b.click(); return !!b; }, label);
+await click('#nexo-hierarchy [role=treeitem]', { text: 'Ceramic Sphere' });
+await page.waitForTimeout(800);
+console.log('right tabs:', await page.$$eval('.panel-right .tab', els => els.map(e=>e.textContent.trim())));
+console.log('rightTab Material ->', await rightTab('Material'));
+await page.waitForTimeout(1200);
+console.log('panel-right text:', (await page.evaluate(() => document.querySelector('.panel-right')?.innerText ?? 'NONE')).slice(0, 200).replace(/\n/g,' | '));
+console.log('color inputs:', await page.$$eval('.panel-right input[data-prop]', els => els.map(e => e.getAttribute('data-prop') + '=' + e.type)));
+console.log('errs', errs.slice(0,4));
+await browser.close();

@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import { setup } from './lib.mjs';
+const out = (m) => fs.appendFileSync('/home/user/qa/diagU.log', m + '\n');
+const { browser, page } = await setup();
+const reqs = [];
+page.on('request', (r) => { if (/google|authorize/i.test(r.url())) reqs.push(r.url()); });
+await page.goto('http://127.0.0.1:5173/', { waitUntil: 'domcontentloaded' });
+await page.waitForSelector('.auth-screen', { timeout: 60000 });
+await page.evaluate(() => document.querySelector('[data-auth="google"]')?.click());
+await page.waitForTimeout(8000);
+for (const r of reqs) out('REQ ' + r.slice(0, 400));
+out('storage: ' + JSON.stringify(await page.evaluate(() => Object.keys(localStorage))));
+out('url: ' + page.url().slice(0, 120));
+await browser.close();

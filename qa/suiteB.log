@@ -1,0 +1,11 @@
+OK   material tab edits the selected material → base colour → #22AA88
+OK   world panel drives time of day and weather → weather → snow
+OK   quality preset changes the render scale → preset low · render scale 1.00 → 0.65
+OK   physics panel reports a Havok status → status visible
+OK   terrain tool generates a heightmap in a worker → heightmap regenerated
+OK   play mode renders through a runtime camera and stops cleanly → play __nexo_orbit @ 7.4,10.1,13.2 · physics ready
+OK   shader graph opens and compiles its preview → 4 nodes
+OK   HUD designer adds a label → 5 hud nodes
+OK   script editor loads a template and checks syntax → script: // Spin — rotate forever around the Y axis.
+OK   profiler and debugger tabs render live data → 10 metrics
+OK   no runtime errors during suite B → 0 console messages

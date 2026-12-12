@@ -1,0 +1,107 @@
+[
+  {
+    "name": "L1 wedge builds geometry",
+    "pass": true,
+    "note": "22 verts · 1 part(s)"
+  },
+  {
+    "name": "L1 hexagon builds geometry",
+    "pass": true,
+    "note": "30 verts · 1 part(s)"
+  },
+  {
+    "name": "L1 pyramid builds geometry",
+    "pass": true,
+    "note": "22 verts · 1 part(s)"
+  },
+  {
+    "name": "L1 torusKnot builds geometry",
+    "pass": true,
+    "note": "4160 verts · 1 part(s)"
+  },
+  {
+    "name": "L1 tube builds geometry",
+    "pass": true,
+    "note": "134 verts · 1 part(s)"
+  },
+  {
+    "name": "L1 staircase builds geometry",
+    "pass": true,
+    "note": "24 verts · 6 part(s)"
+  },
+  {
+    "name": "L1 rock builds geometry",
+    "pass": true,
+    "note": "190 verts · 3 part(s)"
+  },
+  {
+    "name": "L1 tree builds geometry",
+    "pass": true,
+    "note": "46 verts · 4 part(s)"
+  },
+  {
+    "name": "L1 pineTree builds geometry",
+    "pass": true,
+    "note": "38 verts · 4 part(s)"
+  },
+  {
+    "name": "L1 bush builds geometry",
+    "pass": true,
+    "note": "276 verts · 3 part(s)"
+  },
+  {
+    "name": "L1 house builds geometry",
+    "pass": true,
+    "note": "24 verts · 5 part(s)"
+  },
+  {
+    "name": "L1 arch builds geometry",
+    "pass": true,
+    "note": "24 verts · 3 part(s)"
+  },
+  {
+    "name": "L1 pillar builds geometry",
+    "pass": true,
+    "note": "70 verts · 3 part(s)"
+  },
+  {
+    "name": "L1 fence builds geometry",
+    "pass": true,
+    "note": "24 verts · 8 part(s)"
+  },
+  {
+    "name": "L2 every prop part is shaded",
+    "pass": true,
+    "note": ""
+  },
+  {
+    "name": "L2b props use their signed material palette",
+    "pass": true,
+    "note": "tree:mat_prop_tree_canopy+mat_prop_tree_trunk | pineTree:mat_prop_pinetree_foliage+mat_prop_pinetree_trunk | house:mat_prop_house_roof+mat_prop_house_door+mat_prop_house_window+mat_prop_house_chimney"
+  },
+  {
+    "name": "L3a palette opens from the viewport",
+    "pass": true,
+    "note": ""
+  },
+  {
+    "name": "L3b palette lists the node library",
+    "pass": true,
+    "note": "9 entries in Props (9 after filtering)"
+  },
+  {
+    "name": "L3c palette click adds one node",
+    "pass": true,
+    "note": "23 → 24 (house)"
+  },
+  {
+    "name": "L3d palette node is framed",
+    "pass": true,
+    "note": "dist 2.96 / radius 6.7"
+  },
+  {
+    "name": "L4 no console errors",
+    "pass": true,
+    "note": ""
+  }
+]

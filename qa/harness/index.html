@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nexo QA — HTML game panel</title>
+    <style>
+      html, body, #root { height: 100%; margin: 0; }
+      body { background: #0b0f14; }
+      #harness-tag {
+        position: fixed; right: 10px; top: 8px; z-index: 99; font: 600 11px/1 ui-sans-serif, system-ui, sans-serif;
+        color: #7fd7ff; background: rgba(9, 26, 40, .8); border: 1px solid rgba(127, 215, 255, .3);
+        padding: 6px 9px; border-radius: 6px; letter-spacing: .04em; display: flex; gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="harness-tag">HARNESS · HTML GAME PANEL <span id="harness-fps">–</span></div>
+    <script type="module" src="/qa/harness/htmlPanel.tsx"></script>
+  </body>
+</html>

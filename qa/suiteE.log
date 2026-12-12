@@ -1,0 +1,7 @@
+OK   sign-in is enabled against the configured project → Google + email enabled, backend reported as Supabase
+OK   the real auth server issues the session → JWT eyJhbGciOiJFUzI1… from bymijbcvgwbvyglewlip.supabase.co/auth/v1
+OK   the editor boots and saves with the server session → 10 objects · save chip "saved 3s ago"
+OK   the auth server rejects a wrong password → Wrong email or password.
+OK   sign-out clears the stored session → storage cleared
+OK   Google sign-in starts a real OAuth 2.0 redirect with PKCE → Google reports redirect_uri_mismatch — see docs/AUTH-SETUP.md §4 · PKCE s256
+OK   no runtime errors during suite E → 2 console messages

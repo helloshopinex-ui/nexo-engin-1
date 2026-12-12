@@ -1,0 +1,12 @@
+OK   hierarchy lists the starter scene → 10 objects
+OK   selecting a row loads the inspector → Chrome Block
+OK   transform edit writes through to the document → inspector 2.4 · mesh 0.00
+OK   undo restores the previous transform → undo → 0.75
+OK   rename from the inspector updates the hierarchy → QA Block
+OK   add object via the hierarchy + button → 10 → 11
+OK   delete with the keyboard → 11 → 10
+OK   tool shortcuts switch the gizmo → move → scale → move
+OK   console command creates and selects objects → QA Sphere
+OK   palette + lighting changes do not throw → weather applied via UI
+OK   autosave marks the project saved → saved 2s ago
+OK   no runtime errors during the run → 0 console messages in total

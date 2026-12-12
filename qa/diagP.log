@@ -1,0 +1,4 @@
+engine ready
+fetch {"status":200,"bytes":2694613,"ms":79}
+export {"ok":true,"size":642751,"files":4,"warnings":[],"marks":["5% Serialising scene +0ms","25% Bundling player runtime +1ms","55% Packing assets +31ms","80% Compressing build +0ms","100% Build complete +203ms"]}
+errs []

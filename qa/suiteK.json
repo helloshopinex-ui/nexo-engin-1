@@ -1,0 +1,72 @@
+[
+  {
+    "name": "K0a engine booted",
+    "pass": true,
+    "note": ""
+  },
+  {
+    "name": "K0 running on WebGPU",
+    "pass": true,
+    "note": "backend webgpu"
+  },
+  {
+    "name": "K1a AI server reachable from the editor",
+    "pass": true,
+    "note": ""
+  },
+  {
+    "name": "K1b tool calls executed",
+    "pass": true,
+    "note": "[{\"tool\":\"scene.add\",\"ok\":true},{\"tool\":\"camera.frame\",\"ok\":true}]"
+  },
+  {
+    "name": "K1c a tree entity exists",
+    "pass": true,
+    "note": "Tree:tree:true"
+  },
+  {
+    "name": "K1d the tree is actually drawn",
+    "pass": true,
+    "note": "Tree"
+  },
+  {
+    "name": "K1e camera is on the tree",
+    "pass": true,
+    "note": "dist 11.35 / radius 10.95"
+  },
+  {
+    "name": "K1f verifier result is self-consistent",
+    "pass": true,
+    "note": "{\"satisfied\":true,\"score\":100,\"missing\":[],\"next\":[\"Add more trees to create a small forest\",\"Change the time of day to sunset\"],\"provider\":\"gemini\",\"model\":\"gemini-flash-lite-latest\",\"latencyMs\":648,\"checks\":[{\"label\":\"tree has visible geometry\",\"ok\":true,\"detail\":\"1 tree part(s) with geometry (Tree:tree)\"},{\"label\":\""
+  },
+  {
+    "name": "K1g mechanical checks reported",
+    "pass": true,
+    "note": "[{\"label\":\"tree has visible geometry\",\"ok\":true,\"detail\":\"1 tree part(s) with geometry (Tree:tree)\"},{\"label\":\"scene still has visible geometry\",\"ok\":true,\"detail\":\"6 visible entit(ies)\"}]"
+  },
+  {
+    "name": "K2 empty node is rejected as a tree",
+    "pass": true,
+    "note": "{\"checks\":[{\"label\":\"tree has visible geometry\",\"ok\":false,\"detail\":\"1 node(s) named like a tree but none of them draws anything (empty parents only)\"},{\"label\":\"scene still has visible geometry\",\"ok\":true,\"detail\":\"5 visible entit(ies)\"}],\"treeNodes\":[\"Tree 99:empty\"]}"
+  },
+  {
+    "name": "K3a frames keep advancing",
+    "pass": true,
+    "note": "56 → 65"
+  },
+  {
+    "name": "K3b renderer not stalled",
+    "pass": true,
+    "note": "526 ms ago"
+  },
+  {
+    "name": "K3c no loop restarts",
+    "pass": true,
+    "note": "restarts 0, failures 0"
+  },
+  {
+    "name": "K4 no page errors",
+    "pass": true,
+    "note": ""
+  }
+]

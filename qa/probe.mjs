@@ -1,0 +1,30 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+const page = await ctx.newPage();
+page.on('console', m => { if (m.type()==='error') console.log('CONSOLE', m.text().slice(0,300)); });
+page.on('pageerror', e => console.log('PAGEERROR', e.message.slice(0,400)));
+page.on('crash', () => console.log('CRASH'));
+await page.goto('http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+await page.waitForTimeout(600);
+if (!(await page.$('text=New project'))) {
+  await page.click('text=Create an account');
+  await page.fill('#auth-name','QA Studio');
+  await page.fill('#auth-email', `qa${Date.now().toString(36)}@studio.com`);
+  await page.fill('#auth-password','Sup3rSecret!pass');
+  await page.click('button[type=submit]');
+  await page.waitForSelector('text=New project');
+}
+await page.click('text=New project'); await page.waitForTimeout(200);
+await page.click('text=Create project');
+await page.waitForSelector('canvas[data-testid="viewport-canvas"]');
+await page.waitForTimeout(4000);
+console.log('booted');
+console.log('engine:', await page.evaluate(() => window.__nexoEngine ? Object.keys(window.__nexoEngine).slice(0,20) : null));
+let t0=Date.now();
+await page.click('[role=tab]:has-text("UI")', { timeout: 8000 }).catch(e=>console.log('CLICK FAIL', e.message.split('\n')[0]));
+console.log('clicked UI in', Date.now()-t0,'ms');
+await page.waitForTimeout(1500);
+console.log('alive?', await page.evaluate(() => document.querySelectorAll('[role=tab]').length).catch(e=>'EVAL FAIL '+e.message.split('\n')[0]));
+await page.screenshot({ path: '/home/user/qa/24-ui.png', timeout: 15000 }).catch(e=>console.log('SHOT FAIL', e.message.split('\n')[0]));
+await browser.close();

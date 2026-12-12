@@ -1,0 +1,9 @@
+OK   agent bridge: unauthenticated calls are denied → No active agent grant. Create one in Settings → AI agent access.
+OK   agent grant is scoped and revocable → scene.list → 10 objects, export denied
+OK   project export downloads a real, runnable zip → untitled-scene-web.zip · 626 KB · 4 entries · Build ready · 4 files · 626.4 KB
+OK   exported scene.json matches the editor document → 10 entities · schema 1
+OK   html5 build job completes locally → HTML5 job succeeded with artifact download
+OK   settings, shortcuts and account tabs render → General / Account / Shortcuts / About
+OK   saved project survives a reload → 1 project(s) restored from IndexedDB
+OK   reopening the project restores the scene → 10 objects restored
+OK   no runtime errors during suite C → 0 console messages

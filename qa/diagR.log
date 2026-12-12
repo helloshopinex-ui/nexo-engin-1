@@ -1,0 +1,29 @@
+console[log] BJS - [15:28:45]: Babylon.js v9.38.1 - WebGL2
+console[warning] [.WebGL-0xbcc0036da00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+HTTP 404 http://127.0.0.1:8098/env/studio.env.png_px.jpg
+console[error] Failed to load resource: the server responded with a status of 404 (File not found)
+pageerror TypeError: Cannot read properties of undefined (reading '0')
+    at e.TransformNormalFromFloatsToRef (http://127.0.0.1:8098/player.js:29:141975)
+    at e.TransformNormalToRef (http://127.0.0.1:8098/player.js:29:141848)
+    at e.TransformNormal (http://127.0.0.1:8098/player.js:29:141771)
+    at hB.createLight (http://127.0.0.1:8098/player.js:15892:6176)
+    at hB.buildScene (http://127.0.0.1:8098/player.js:15892:3022)
+    at hB.start (http://127.0.0.1:8098/player.js:15892:1383)
+HTTP 404 http://127.0.0.1:8098/env/studio.env.png_py.jpg
+console[error] Failed to load resource: the server responded with a status of 404 (File not found)
+HTTP 404 http://127.0.0.1:8098/env/studio.env.png_pz.jpg
+console[error] Failed to load resource: the server responded with a status of 404 (File not found)
+HTTP 404 http://127.0.0.1:8098/env/studio.env.png_nx.jpg
+console[error] Failed to load resource: the server responded with a status of 404 (File not found)
+HTTP 404 http://127.0.0.1:8098/env/studio.env.png_ny.jpg
+console[error] Failed to load resource: the server responded with a status of 404 (File not found)
+HTTP 404 http://127.0.0.1:8098/env/studio.env.png_nz.jpg
+console[error] Failed to load resource: the server responded with a status of 404 (File not found)
+4s {"err":"","errShown":"","loading":"Loading scene…","hidden":false,"player":false,"canvas":"1280x720"}
+8s {"err":"","errShown":"","loading":"Loading scene…","hidden":false,"player":false,"canvas":"1280x720"}
+12s {"err":"","errShown":"","loading":"Loading scene…","hidden":false,"player":false,"canvas":"1280x720"}
+16s {"err":"","errShown":"","loading":"Loading scene…","hidden":false,"player":false,"canvas":"1280x720"}
+20s {"err":"","errShown":"","loading":"Loading scene…","hidden":false,"player":false,"canvas":"1280x720"}
+24s {"err":"","errShown":"","loading":"Loading scene…","hidden":false,"player":false,"canvas":"1280x720"}
+28s {"err":"","errShown":"","loading":"Loading scene…","hidden":false,"player":false,"canvas":"1280x720"}
+32s {"err":"","errShown":"","loading":"Loading scene…","hidden":false,"player":false,"canvas":"1280x720"}

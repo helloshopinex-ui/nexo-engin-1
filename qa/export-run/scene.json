@@ -1,0 +1,726 @@
+{
+  "schema": 1,
+  "project": {
+    "id": "prj_975ry3otgk662n",
+    "name": "Untitled scene"
+  },
+  "entities": [
+    {
+      "id": "root_world",
+      "name": "World",
+      "parentId": null,
+      "visible": true,
+      "transform": {
+        "enabled": true,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "enabled": false,
+        "primitive": "empty",
+        "castShadow": false,
+        "receiveShadow": false
+      }
+    },
+    {
+      "id": "ent_ground",
+      "name": "Ground",
+      "parentId": "root_world",
+      "visible": true,
+      "transform": {
+        "enabled": true,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "enabled": true,
+        "primitive": "ground",
+        "castShadow": true,
+        "receiveShadow": true
+      },
+      "material": {
+        "enabled": true,
+        "id": "mat_ground",
+        "name": "Ground Concrete",
+        "baseColor": [
+          0.088,
+          0.094,
+          0.104
+        ],
+        "metallic": 0.04,
+        "roughness": 0.62,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "emissiveIntensity": 0,
+        "opacity": 1,
+        "alphaMode": "OPAQUE",
+        "textures": {},
+        "uvScale": [
+          24,
+          24
+        ],
+        "bumpStrength": 1,
+        "parallaxScale": 0,
+        "wireframe": false
+      },
+      "physics": {
+        "enabled": true,
+        "bodyType": "fixed",
+        "shape": "box",
+        "mass": 0,
+        "friction": 0.8,
+        "restitution": 0.05,
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "gravityScale": 1,
+        "halfExtents": [
+          30,
+          0.1,
+          30
+        ],
+        "isTrigger": false,
+        "lockRotation": false
+      }
+    },
+    {
+      "id": "ent_975ry3kbp6ykky",
+      "name": "Chrome Block",
+      "parentId": "root_world",
+      "visible": true,
+      "transform": {
+        "enabled": true,
+        "position": [
+          -3.2,
+          0.75,
+          2.4
+        ],
+        "rotation": [
+          0,
+          0.5,
+          0
+        ],
+        "scale": [
+          1.5,
+          1.5,
+          1.5
+        ]
+      },
+      "mesh": {
+        "enabled": true,
+        "primitive": "box",
+        "castShadow": true,
+        "receiveShadow": true
+      },
+      "material": {
+        "enabled": true,
+        "id": "mat_975ry3dg980sh4",
+        "name": "Chrome",
+        "baseColor": [
+          0.86,
+          0.88,
+          0.92
+        ],
+        "metallic": 1,
+        "roughness": 0.12,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "emissiveIntensity": 0,
+        "opacity": 1,
+        "alphaMode": "OPAQUE",
+        "textures": {},
+        "uvScale": [
+          1,
+          1
+        ],
+        "bumpStrength": 1,
+        "parallaxScale": 0,
+        "wireframe": false
+      },
+      "physics": {
+        "enabled": true,
+        "bodyType": "dynamic",
+        "shape": "box",
+        "mass": 27,
+        "friction": 0.7,
+        "restitution": 0.15,
+        "linearDamping": 0.04,
+        "angularDamping": 0.08,
+        "gravityScale": 1,
+        "halfExtents": [
+          1.5,
+          1.5,
+          1.5
+        ],
+        "isTrigger": false,
+        "lockRotation": false
+      }
+    },
+    {
+      "id": "ent_975ry3qqjs1uo0",
+      "name": "Ceramic Sphere",
+      "parentId": "root_world",
+      "visible": true,
+      "transform": {
+        "enabled": true,
+        "position": [
+          0.4,
+          0.9,
+          1.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.9,
+          0.9,
+          0.9
+        ]
+      },
+      "mesh": {
+        "enabled": true,
+        "primitive": "sphere",
+        "castShadow": true,
+        "receiveShadow": true,
+        "segments": 32
+      },
+      "material": {
+        "enabled": true,
+        "id": "mat_975ry3ck7rgp0w",
+        "name": "Ceramic Blue",
+        "baseColor": [
+          0.09,
+          0.28,
+          0.62
+        ],
+        "metallic": 0.05,
+        "roughness": 0.28,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "emissiveIntensity": 0,
+        "opacity": 1,
+        "alphaMode": "OPAQUE",
+        "textures": {},
+        "uvScale": [
+          1,
+          1
+        ],
+        "bumpStrength": 1,
+        "parallaxScale": 0,
+        "wireframe": false
+      },
+      "physics": {
+        "enabled": true,
+        "bodyType": "dynamic",
+        "shape": "sphere",
+        "mass": 5.832000000000001,
+        "friction": 0.7,
+        "restitution": 0.15,
+        "linearDamping": 0.04,
+        "angularDamping": 0.08,
+        "gravityScale": 1,
+        "halfExtents": [
+          0.9,
+          0.9,
+          0.9
+        ],
+        "isTrigger": false,
+        "lockRotation": false
+      }
+    },
+    {
+      "id": "ent_975ry3ifypf02w",
+      "name": "Emissive Ring",
+      "parentId": "root_world",
+      "visible": true,
+      "transform": {
+        "enabled": true,
+        "position": [
+          4.2,
+          1.6,
+          -0.6
+        ],
+        "rotation": [
+          1.3089969389957472,
+          0,
+          0.2
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "enabled": true,
+        "primitive": "torus",
+        "castShadow": true,
+        "receiveShadow": true
+      },
+      "material": {
+        "enabled": true,
+        "id": "mat_975ry324fgjtsl",
+        "name": "Neon Amber",
+        "baseColor": [
+          0.05,
+          0.05,
+          0.06
+        ],
+        "metallic": 0.2,
+        "roughness": 0.35,
+        "emissive": [
+          1,
+          0.52,
+          0.12
+        ],
+        "emissiveIntensity": 3.4,
+        "opacity": 1,
+        "alphaMode": "OPAQUE",
+        "textures": {},
+        "uvScale": [
+          1,
+          1
+        ],
+        "bumpStrength": 1,
+        "parallaxScale": 0,
+        "wireframe": false
+      }
+    },
+    {
+      "id": "ent_975ry3mamblls0",
+      "name": "Pedestal",
+      "parentId": "root_world",
+      "visible": true,
+      "transform": {
+        "enabled": true,
+        "position": [
+          4.2,
+          0.28,
+          -0.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.1,
+          0.55,
+          1.1
+        ]
+      },
+      "mesh": {
+        "enabled": true,
+        "primitive": "cylinder",
+        "castShadow": true,
+        "receiveShadow": true
+      },
+      "material": {
+        "enabled": true,
+        "id": "mat_975ry3t3aimqhz",
+        "name": "Stone Dark",
+        "baseColor": [
+          0.16,
+          0.17,
+          0.19
+        ],
+        "metallic": 0.02,
+        "roughness": 0.85,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "emissiveIntensity": 0,
+        "opacity": 1,
+        "alphaMode": "OPAQUE",
+        "textures": {},
+        "uvScale": [
+          1,
+          1
+        ],
+        "bumpStrength": 1,
+        "parallaxScale": 0,
+        "wireframe": false
+      },
+      "physics": {
+        "enabled": true,
+        "bodyType": "fixed",
+        "shape": "box",
+        "mass": 2.710400000000001,
+        "friction": 0.7,
+        "restitution": 0.15,
+        "linearDamping": 0.04,
+        "angularDamping": 0.08,
+        "gravityScale": 1,
+        "halfExtents": [
+          1.1,
+          0.28,
+          1.1
+        ],
+        "isTrigger": false,
+        "lockRotation": false
+      }
+    },
+    {
+      "id": "ent_975ry3cd96poe0",
+      "name": "Backdrop Wall",
+      "parentId": "root_world",
+      "visible": true,
+      "transform": {
+        "enabled": true,
+        "position": [
+          0,
+          3.5,
+          -11
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          30,
+          7,
+          0.4
+        ]
+      },
+      "mesh": {
+        "enabled": true,
+        "primitive": "box",
+        "castShadow": true,
+        "receiveShadow": true
+      },
+      "material": {
+        "enabled": true,
+        "id": "mat_975ry305l4asw0",
+        "name": "Plaster",
+        "baseColor": [
+          0.16,
+          0.166,
+          0.178
+        ],
+        "metallic": 0,
+        "roughness": 0.8,
+        "emissive": [
+          0,
+          0,
+          0
+        ],
+        "emissiveIntensity": 0,
+        "opacity": 1,
+        "alphaMode": "OPAQUE",
+        "textures": {},
+        "uvScale": [
+          1,
+          1
+        ],
+        "bumpStrength": 1,
+        "parallaxScale": 0,
+        "wireframe": false
+      }
+    },
+    {
+      "id": "ent_sun",
+      "name": "Sun",
+      "parentId": "root_world",
+      "visible": true,
+      "transform": {
+        "enabled": true,
+        "position": [
+          14,
+          18,
+          9
+        ],
+        "rotation": [
+          1.05,
+          -0.7,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "enabled": false,
+        "primitive": "directionalLight",
+        "castShadow": false,
+        "receiveShadow": false
+      },
+      "light": {
+        "enabled": true,
+        "type": "directional",
+        "color": [
+          1,
+          0.95,
+          0.86
+        ],
+        "intensity": 2.4,
+        "range": 60,
+        "angle": 0.9817477042468103,
+        "penumbra": 0.3,
+        "castShadow": true,
+        "shadowMapSize": 2048,
+        "bias": 0.0006
+      }
+    },
+    {
+      "id": "ent_ambient",
+      "name": "Sky Fill",
+      "parentId": "root_world",
+      "visible": true,
+      "transform": {
+        "enabled": true,
+        "position": [
+          0,
+          20,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "enabled": false,
+        "primitive": "hemisphericLight",
+        "castShadow": false,
+        "receiveShadow": false
+      },
+      "light": {
+        "enabled": true,
+        "type": "hemispheric",
+        "color": [
+          0.55,
+          0.66,
+          0.86
+        ],
+        "intensity": 0.32,
+        "range": 100,
+        "angle": 0,
+        "penumbra": 0,
+        "castShadow": false,
+        "shadowMapSize": 1024,
+        "bias": 0
+      }
+    },
+    {
+      "id": "ent_maincamera",
+      "name": "Main Camera",
+      "parentId": "root_world",
+      "visible": true,
+      "transform": {
+        "enabled": true,
+        "position": [
+          0,
+          2.2,
+          8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "enabled": false,
+        "primitive": "camera",
+        "castShadow": false,
+        "receiveShadow": false
+      }
+    }
+  ],
+  "environment": {
+    "ssao": true,
+    "ssaoStrength": 1.1,
+    "ssr": true,
+    "ssrStrength": 0.9,
+    "bloom": true,
+    "bloomThreshold": 0.82,
+    "bloomWeight": 0.22,
+    "bloomKernel": 64,
+    "toneMapping": "ACES",
+    "exposure": 0.92,
+    "contrast": 1.06,
+    "saturation": 1.04,
+    "colorGrading": true,
+    "colorTint": [
+      1,
+      1,
+      1
+    ],
+    "depthOfField": false,
+    "dofFocalLength": 50,
+    "dofAperture": 2.8,
+    "dofFocusDistance": 18,
+    "fxaa": true,
+    "taa": false,
+    "sharpen": false,
+    "volumetricFog": true,
+    "fogDensity": 0.014,
+    "fogColor": [
+      0.52,
+      0.6,
+      0.72
+    ],
+    "fogHeightFalloff": 0.12,
+    "shadowQuality": 2048,
+    "skybox": "studio",
+    "timeOfDay": 10.5,
+    "dayNightCycle": false,
+    "dayNightSpeed": 1,
+    "weather": "clear",
+    "weatherIntensity": 0.35,
+    "windStrength": 0.35,
+    "waterEnabled": true
+  },
+  "physics": {
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ]
+  },
+  "assets": [],
+  "game": {
+    "inputActions": [
+      {
+        "id": "ia_move",
+        "name": "Move",
+        "keys": [
+          "W",
+          "A",
+          "S",
+          "D"
+        ],
+        "mouseButtons": [],
+        "gamepadButtons": [],
+        "axis": "axis2d",
+        "deadzone": 0.15
+      },
+      {
+        "id": "ia_jump",
+        "name": "Jump",
+        "keys": [
+          "Space"
+        ],
+        "mouseButtons": [],
+        "gamepadButtons": [
+          0
+        ],
+        "axis": "button",
+        "deadzone": 0.15
+      },
+      {
+        "id": "ia_sprint",
+        "name": "Sprint",
+        "keys": [
+          "Shift"
+        ],
+        "mouseButtons": [],
+        "gamepadButtons": [
+          1
+        ],
+        "axis": "button",
+        "deadzone": 0.15
+      },
+      {
+        "id": "ia_interact",
+        "name": "Interact",
+        "keys": [
+          "E"
+        ],
+        "mouseButtons": [
+          0
+        ],
+        "gamepadButtons": [
+          2
+        ],
+        "axis": "button",
+        "deadzone": 0.15
+      }
+    ],
+    "uiScreens": [
+      {
+        "id": "ui_hud",
+        "name": "HUD",
+        "elements": [
+          {
+            "id": "ui_title",
+            "kind": "label",
+            "text": "NEXO",
+            "x": 24,
+            "y": 24,
+            "width": 260,
+            "height": 32,
+            "color": "#e8ecf4",
+            "fontSize": 22,
+            "anchor": "topLeft"
+          },
+          {
+            "id": "ui_hint",
+            "kind": "label",
+            "text": "WASD to move · Space to jump · Esc to release",
+            "x": 24,
+            "y": 60,
+            "width": 420,
+            "height": 20,
+            "color": "#8b95a8",
+            "fontSize": 13,
+            "anchor": "topLeft"
+          }
+        ]
+      }
+    ]
+  },
+  "startMode": "thirdPerson"
+}

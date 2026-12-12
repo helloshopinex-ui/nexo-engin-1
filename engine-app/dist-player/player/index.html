@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>Nexo Player</title>
+    <style>:root{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}*{box-sizing:border-box}html,body{background:#05070a;height:100%;margin:0;overflow:hidden}#renderCanvas{touch-action:none;outline:none;width:100%;height:100%;display:block}#hud{pointer-events:none;z-index:2;position:fixed;inset:0}#loading{color:#c7d0e0;letter-spacing:.18em;text-transform:uppercase;z-index:10;background:radial-gradient(circle at 50% 45%,#12161d 0%,#05070a 70%);justify-content:center;align-items:center;font:500 13px/1.6 ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;transition:opacity .4s;display:flex;position:fixed;inset:0}#loading.hidden{opacity:0;pointer-events:none}#paused{z-index:5;color:#e8ecf4;letter-spacing:.16em;background:#05080cb8;flex-direction:column;justify-content:center;align-items:center;gap:10px;font:500 14px/1.5 ui-sans-serif,system-ui,sans-serif;display:none;position:fixed;inset:0}#paused small{color:#7e8a9e;letter-spacing:.06em;font-size:12px}#err{color:#ffd9de;z-index:20;background:#3a1418;border:1px solid #7d2733;border-radius:8px;padding:10px 14px;font:500 12px/1.5 ui-sans-serif,system-ui,sans-serif;display:none;position:fixed;bottom:24px;left:50%;transform:translate(-50%)}.brand{color:#4b5567;letter-spacing:.28em;z-index:3;font:600 10px/1 ui-sans-serif,system-ui,sans-serif;position:fixed;bottom:12px;right:14px}</style>
+    <script type="module" crossorigin src="/player.js"></script>
+  </head>
+  <body>
+    <canvas id="renderCanvas" tabindex="0" aria-label="Game viewport"></canvas>
+    <div id="hud" role="status" aria-live="polite"></div>
+    <div id="loading">Loading</div>
+    <div id="paused" role="dialog" aria-label="Paused">PAUSED<small>Press Esc to resume</small></div>
+    <div id="err" role="alert"></div>
+    <div class="brand">NEXO</div>
+  </body>
+</html>

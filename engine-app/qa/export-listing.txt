@@ -1,0 +1,9 @@
+Archive:  /home/user/qa/export-build.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     2305  2026-12-04 15:35   index.html
+    14151  2026-12-04 15:35   scene.json
+  2691034  2026-12-04 15:35   player.js
+      648  2026-12-04 15:35   README.txt
+---------                     -------
+  2708138                     4 files

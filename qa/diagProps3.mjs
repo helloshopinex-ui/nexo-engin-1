@@ -1,0 +1,28 @@
+import { chromium } from 'playwright';
+const args = ['--no-sandbox','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-angle=vulkan','--use-vulkan=swiftshader','--enable-unsafe-swiftshader','--disable-vulkan-surface','--disable-dev-shm-usage'];
+const b = await chromium.launch({ args });
+const ctx = await b.newContext({ viewport: { width: 900, height: 700 } });
+const p = await ctx.newPage();
+p.on('pageerror', (e) => console.log('PAGEERROR', e.message.split('\n')[0].slice(0,300)));
+p.on('console', (m) => { if (m.type() === 'warning' || m.type() === 'error') console.log(m.type().toUpperCase(), m.text().slice(0, 300)); });
+await p.goto('http://127.0.0.1:5173/', { waitUntil: 'domcontentloaded' });
+await p.waitForSelector('.auth-screen');
+await p.evaluate(() => window.__nexoDevSignIn());
+await p.waitForSelector('.hub', { timeout: 60000 });
+await p.evaluate(() => [...document.querySelectorAll('button')].find(b=>/create the starter scene/i.test(b.textContent||''))?.click());
+await p.waitForFunction(() => !!window.__nexoEngine?.scene?.activeCamera, undefined, { timeout: 300000, polling: 500 });
+await p.waitForTimeout(4000);
+const info = await p.evaluate(() => {
+  const e = window.__nexoEngine;
+  const st = window.__nexoStore.getState();
+  st.select(null);
+  const id = window.__nexoStore.getState().addEntity('tree', null);
+  const doc = window.__nexoStore.getState().doc;
+  const ent = doc.entities.find(x => x.id === id);
+  const handle = e.sync.getHandle(id);
+  const all = e.scene.meshes.map(m => ({ name: m.name, y: +m.getAbsolutePosition().y.toFixed(2), vis: m.isVisible, active: e.scene.isActiveMesh(m), parent: m.parent?.name ?? null, scaling: m.scaling.asArray(), mat: m.material?.name }));
+  const treeMeshes = all.filter(m => /_${id}/.test(m.name) || m.name.includes(id));
+  return { id, pos: ent.transform.position, scale: ent.transform.scale, compound: ent.mesh.compound, handleMesh: handle?.mesh?.name, treeMeshes, cam: { r: e.camera.radius, t: e.camera.target.asArray() } };
+});
+console.log(JSON.stringify(info, null, 1).slice(0, 2500));
+await b.close();

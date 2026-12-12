@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+const t0 = Date.now();
+const browser = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 1000, height: 700 } });
+const page = await ctx.newPage();
+const times = {};
+page.on('requestfinished', async (r) => { const t = r.timing(); if (t.responseEnd > 500) times[r.url().slice(-60)] = Math.round(t.responseEnd); });
+page.on('requestfailed', (r) => console.log('FAILED', r.url().slice(-70), r.failure()?.errorText));
+page.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0,150)));
+await page.goto('http://127.0.0.1:5173/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+console.log('domcontentloaded', Date.now()-t0, 'ms');
+await page.waitForTimeout(40000);
+console.log('after 40s, body has .auth-screen:', await page.evaluate(() => !!document.querySelector('.auth-screen')));
+console.log('slow requests:', JSON.stringify(Object.entries(times).sort((a,b)=>b[1]-a[1]).slice(0,6)));
+await browser.close();

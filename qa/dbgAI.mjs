@@ -1,0 +1,26 @@
+import { chromium } from 'playwright';
+const args = ['--no-sandbox','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-angle=vulkan','--use-vulkan=swiftshader','--enable-unsafe-swiftshader','--disable-vulkan-surface'];
+const b = await chromium.launch({ args });
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+const p = await ctx.newPage();
+p.on('pageerror', (e) => console.log('PAGEERROR', e.message.split('\n')[0]));
+p.on('console', (m) => { if (m.type()==='error') console.log('ERR', m.text().slice(0,200)); });
+await p.goto('http://127.0.0.1:5173/', { waitUntil: 'domcontentloaded' });
+await p.waitForSelector('.auth-screen');
+await p.evaluate(() => document.querySelector('[data-auth-mode="local"]')?.click());
+await p.waitForTimeout(400);
+await p.evaluate(() => [...document.querySelectorAll('.tab')].find(t=>/sign in/i.test(t.textContent)&&!t.dataset.authMode)?.click());
+await p.waitForTimeout(300);
+await p.fill('#auth-email','qa@studio.local');
+await p.fill('#auth-password','Sup3rSecret!pass');
+await p.evaluate(() => document.querySelector('button[type=submit]')?.click());
+await p.waitForTimeout(2500);
+console.log('HUB', await p.evaluate(()=>!!document.querySelector('.hub')));
+await p.evaluate(() => [...document.querySelectorAll('button')].find(b=>/create the starter scene/i.test(b.textContent||''))?.click());
+await p.waitForFunction(() => !!window.__nexoEngine?.scene?.activeCamera, undefined, { timeout: 300000, polling: 500 }).catch(()=>{});
+console.log('ENGINE', await p.evaluate(()=>!!window.__nexoEngine));
+// look for any AI affordance in the editor chrome
+console.log('BUTTONS', await p.evaluate(() => [...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>`${b.getAttribute('aria-label')||''}|${(b.title||'')}|${(b.textContent||'').trim().slice(0,20)}`).slice(0,60)));
+await p.waitForTimeout(2000);
+console.log('AI', await p.evaluate(()=>!!window.__nexoAI));
+await b.close();
