@@ -28,7 +28,7 @@ import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import '@babylonjs/core/Loading/Plugins/babylonFileLoader';
 import '@babylonjs/loaders/glTF';
 
-const SIZE = 256;
+const SIZE = 1024;
 
 /** One reusable offscreen engine: creating a WebGL context per upload is wasteful. */
 let cached: { engine: Engine; canvas: HTMLCanvasElement } | null = null;
@@ -131,7 +131,7 @@ export async function renderModelPreview(file: File): Promise<ModelPreviewResult
     // A couple of settled frames so the ready frame is the one that is captured.
     scene.render();
     scene.render();
-    const image = engine.getRenderingCanvas()?.toDataURL('image/jpeg', 0.82) ?? null;
+    const image = engine.getRenderingCanvas()?.toDataURL('image/jpeg', 0.92) ?? null;
     modelPreviewDebug.rendered += 1;
     modelPreviewDebug.lastError = null;
     return {

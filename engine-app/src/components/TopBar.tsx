@@ -1,10 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useEditor } from '../state/editorStore';
 import { useSession } from '../state/session';
-import { useEngine } from '../engine/EngineProvider';
 import { Icon } from './Icons';
 import { ExportDialog } from './ExportDialog';
-import { ShareLink } from './ShareLink';
 import { relativeTime } from '../engine/math';
 import type { EditorTool } from '../engine/types';
 
@@ -24,12 +22,10 @@ const TOOLS: { id: EditorTool; label: string; icon: keyof typeof Icon; key: stri
 export function TopBar({
   onOpenSettings,
   onOpenAgent,
-  onBackToHub,
   onOpenAI,
 }: {
   onOpenSettings: () => void;
   onOpenAgent: () => void;
-  onBackToHub: () => void;
   onOpenAI: () => void;
 }) {
   const doc = useEditor((s) => s.doc);
@@ -45,36 +41,20 @@ export function TopBar({
   // a function reference never changes identity, so the buttons would keep their
   // mount-time disabled state forever.
   const historyVersion = useEditor((s) => s.historyVersion);
-  const isPlaying = useEditor((s) => s.isPlaying);
-  const isPaused = useEditor((s) => s.isPaused);
-  const setPlaying = useEditor((s) => s.setPlaying);
-  const setPaused = useEditor((s) => s.setPaused);
   const saveStatus = useEditor((s) => s.saveStatus);
   const autosaveAt = useEditor((s) => s.autosaveAt);
   const perf = useEditor((s) => s.perf);
   const user = useSession((s) => s.user);
   const logout = useSession((s) => s.logout);
-  const { engine } = useEngine();
   const [exportOpen, setExportOpen] = useState(false);
   const [editingName, setEditingName] = useState(false);
 
   const save = () => window.dispatchEvent(new CustomEvent('nexo:request-save'));
-
-  const play = () => {
-    setPlaying(true);
-    setPaused(false);
-    engine?.play();
-  };
-  const pause = () => {
-    if (!isPlaying) return play();
-    setPaused(!isPaused);
-    engine?.pause();
-  };
-  const stop = () => {
-    setPlaying(false);
-    setPaused(false);
-    engine?.stop();
-  };
+  useEffect(() => {
+    const open = () => setExportOpen(true);
+    window.addEventListener('nexo:open-export', open);
+    return () => window.removeEventListener('nexo:open-export', open);
+  }, []);
 
   const statusChip =
     saveStatus === 'saved' ? { cls: 'ok', text: autosaveAt ? `saved ${relativeTime(autosaveAt)}` : 'saved' }
@@ -84,16 +64,6 @@ export function TopBar({
 
   return (
     <header className="topbar">
-      <button className="brand" onClick={onBackToHub} title="Back to projects" style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
-        <img className="mark" src="/nexo-mark-white.svg" alt="" />
-        <span className="col" style={{ alignItems: 'flex-start', lineHeight: 1.15 }}>
-          <span>NEXO</span>
-          <span className="sub">ENGINE</span>
-        </span>
-      </button>
-
-      <div style={{ width: 1, height: 20, background: 'var(--line-strong)' }} />
-
       {editingName ? (
         <input
           className="input"
@@ -176,31 +146,6 @@ export function TopBar({
       <div className="grow" />
 
       <div className="row gap-2">
-        <ShareLink />
-        <div style={{ width: 1, height: 20, background: 'var(--line-strong)' }} />
-        {isPlaying ? (
-          <>
-            <button className="btn sm" onClick={pause} aria-label={isPaused ? 'Resume' : 'Pause'} data-nexo-action="pause">
-              {isPaused ? <Icon.Play size={11} /> : <Icon.Pause size={11} />}
-              {isPaused ? 'Resume' : 'Pause'}
-            </button>
-            <button className="btn sm danger" onClick={stop} aria-label="Stop" data-nexo-action="stop">
-              <Icon.Stop size={11} /> Stop
-            </button>
-          </>
-        ) : (
-          <button className="btn sm primary" onClick={play} aria-label="Play" data-nexo-action="play">
-            <Icon.Play size={11} /> Play
-          </button>
-        )}
-        <button
-          className="btn sm"
-          onClick={() => setExportOpen(true)}
-          aria-label="Export"
-          data-nexo-action="export"
-        >
-          <Icon.Export size={11} /> Export
-        </button>
         <button
           className="icon-btn"
           title="Build & share (cloud)"

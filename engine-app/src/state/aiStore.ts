@@ -11,6 +11,7 @@ import type { CallResult, ProgramRun } from '../ai/runner';
 import { mechanicalChecks, mergeVerification } from '../ai/verifyScene';
 import { useEditor } from './editorStore';
 import type { ProjectDocument } from '../engine/types';
+import { idbDelete, idbGet, idbPut } from '../storage/db';
 
 export type Phase =
   | 'idle'
@@ -68,6 +69,8 @@ interface AIState {
   lastRun: ProgramRun | null;
   autoVisualReview: boolean;
   busy: boolean;
+  /** AI result held aside until the user explicitly approves it. */
+  draft: { before: ProjectDocument; after: ProjectDocument; createdAt: number; summary: string } | null;
 
   // actions
   setOpen: (open: boolean) => void;
@@ -84,6 +87,8 @@ interface AIState {
   submit: (text: string, ctx: RunnerContext) => Promise<void>;
   approvePlan: (ctx: RunnerContext) => Promise<void>;
   discardPlan: () => void;
+  approveDraft: () => void;
+  rejectDraft: () => void;
 }
 
 const uid = () => `m_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
@@ -140,6 +145,7 @@ export const useAI = create<AIState>((set, get) => ({
   lastRun: null,
   autoVisualReview: true,
   busy: false,
+  draft: null,
 
   setOpen: (open) => set({ open }),
   toggle: () => set((s) => ({ open: !s.open })),
@@ -195,6 +201,22 @@ export const useAI = create<AIState>((set, get) => ({
   discardPlan: () => {
     set({ pending: null, phase: 'idle', progress: 0, statusText: 'Plan discarded' });
     get().logLine('info', 'Plan discarded');
+  },
+
+  approveDraft: () => {
+    const draft = get().draft;
+    if (!draft) return;
+    useEditor.getState().resetDocument(draft.after);
+    set({ draft: null });
+    void idbDelete('kv', 'ai:pending-draft');
+    get().logLine('info', 'Approved AI draft and applied it as the main scene');
+  },
+
+  rejectDraft: () => {
+    if (!get().draft) return;
+    set({ draft: null });
+    void idbDelete('kv', 'ai:pending-draft');
+    get().logLine('warn', 'Rejected AI draft; the original scene remains active');
   },
 
   /**
@@ -348,6 +370,11 @@ export const useAI = create<AIState>((set, get) => ({
   },
 }));
 
+// Restore an unapproved candidate after refresh; never apply it automatically.
+void idbGet<{ key: string; value: AIState['draft'] }>('kv', 'ai:pending-draft').then((record) => {
+  if (record?.value) useAI.setState((state) => state.draft ? state : { draft: record.value });
+}).catch(() => undefined);
+
 /** Shared execution + verification tail of the pipeline. */
 async function executeAndVerify(
   set: (partial: Partial<AIState> | ((s: AIState) => Partial<AIState>)) => void,
@@ -424,9 +451,18 @@ async function executeAndVerify(
     }
   }
 
+  // Keep every successful write as a reviewable candidate. The scene is restored
+  // immediately, so agents never silently replace the user's main document.
+  const afterDoc = writes ? structuredClone(useEditor.getState().doc) : null;
+  const beforeDoc = writes && preRunDoc ? structuredClone(preRunDoc) : null;
+  if (afterDoc && beforeDoc) useEditor.getState().resetDocument(beforeDoc);
+  const pendingDraft = afterDoc && beforeDoc ? { before: beforeDoc, after: afterDoc, createdAt: Date.now(), summary: program.summary || message } : null;
+  if (pendingDraft) void idbPut('kv', { key: 'ai:pending-draft', value: pendingDraft });
+
   set((s) => ({
     busy: false,
     phase: 'done',
+    draft: pendingDraft ?? s.draft,
     progress: 100,
     statusText: run.failed.length ? `Done with ${run.failed.length} failed step(s)` : 'Done',
     currentCall: null,

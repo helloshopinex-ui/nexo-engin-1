@@ -4,8 +4,8 @@ import { LibraryPanel } from './LibraryPanel';
 import type { BottomTab } from '../state/editorStore';
 
 const TABS: { id: BottomTab; label: string }[] = [
-  { id: 'assets', label: 'Assets' },
-  { id: 'library', label: 'Library' },
+  { id: 'assets', label: 'Project assets' },
+  { id: 'library', label: 'Asset View' },
   { id: 'timeline', label: 'Timeline' },
   { id: 'animation', label: 'Animation' },
   { id: 'console', label: 'Console' },

@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useEditor } from '../state/editorStore';
+import { useEngine } from '../engine/EngineProvider';
 import { Viewport } from './Viewport';
 import { PhotoGate, PhotoImportPanel } from './PhotoImportPanel';
 import { subscribePhotoRequest } from '../state/photoBus';
 import { TopBar } from './TopBar';
 import { LeftPanel } from './LeftPanel';
 import { RightPanel } from './RightPanel';
+import { AssetPreviewDock } from './AssetPreviewDock';
+import { ShareLink } from './ShareLink';
 import { BottomPanel } from './BottomPanel';
 import { ShaderGraphEditor } from './ShaderGraphEditor';
 import { ScriptEditor } from './ScriptEditor';
@@ -81,7 +84,8 @@ export function EditorShell({
       ref={shellRef}
       style={{ ['--left-w' as string]: `${collapsed.left ? 0 : layout.left}px`, ['--right-w' as string]: `${collapsed.right ? 0 : layout.right}px` }}
     >
-      <TopBar onOpenSettings={onOpenSettings} onOpenAgent={onOpenAgent} onOpenAI={onOpenAI} onBackToHub={onBackToHub} />
+      <EditorMenuBar onBackToHub={onBackToHub} onOpenAI={onOpenAI} />
+      <TopBar onOpenSettings={onOpenSettings} onOpenAgent={onOpenAgent} onOpenAI={onOpenAI} />
 
       <div className="dock">
         {!collapsed.left && (
@@ -183,12 +187,57 @@ export function EditorShell({
               aria-label="Resize inspector"
               onPointerDown={(e) => setDrag({ edge: 'right', start: e.clientX, base: layout.right })}
             />
-            <aside className="panel-right" aria-label="Inspector panel">
-              <RightPanel />
+            <aside className="panel-right right-workspace" aria-label="Inspector and asset preview">
+              <div className="right-inspector-dock"><RightPanel /></div>
+              <AssetPreviewDock />
             </aside>
           </>
         )}
       </div>
+      <StudioStatusBar />
     </div>
   );
+}
+
+function EditorMenuBar({ onBackToHub, onOpenAI }: { onBackToHub: () => void; onOpenAI: () => void }) {
+  const menus = ['File', 'Edit', 'Window', 'Tools', 'Build', 'Select', 'Actor', 'Help'] as const;
+  const { engine } = useEngine();
+  const run = (menu: typeof menus[number], item: string) => {
+    const state = useEditor.getState();
+    if (menu === 'File' && item === 'Save project') window.dispatchEvent(new CustomEvent('nexo:request-save'));
+    if (menu === 'File' && item === 'Projects') onBackToHub();
+    if (menu === 'Edit' && item === 'Undo') state.undo();
+    if (menu === 'Edit' && item === 'Redo') state.redo();
+    if (menu === 'Window' && item === 'Asset View') state.setBottomTab('library');
+    if (menu === 'Window' && item === 'Console') state.setBottomTab('console');
+    if (menu === 'Build' && item === 'Builds & exports') state.setBottomTab('builds');
+    if (menu === 'Build' && item === 'Export project…') window.dispatchEvent(new CustomEvent('nexo:open-export'));
+    if (menu === 'Tools' && item === 'Terrain sculpt') state.setTool('terrain');
+    if (menu === 'Tools' && item === 'Play / stop') {
+      if (state.isPlaying) { state.setPlaying(false); state.setPaused(false); engine?.stop(); }
+      else { state.setPlaying(true); state.setPaused(false); engine?.play(); }
+    }
+    if (menu === 'Select' && item === 'Select tool') state.setTool('select');
+    if (menu === 'Select' && item === 'Move tool') state.setTool('move');
+    if (menu === 'Select' && item === 'Rotate tool') state.setTool('rotate');
+    if (menu === 'Select' && item === 'Scale tool') state.setTool('scale');
+    if (menu === 'Actor' && item === 'Add box') state.addEntity('box');
+    if (menu === 'Actor' && item === 'Add water') state.addEntity('water');
+    if (menu === 'Help' && item === 'AI assistant') onOpenAI();
+  };
+  const items: Record<typeof menus[number], string[]> = {
+    File: ['Save project', 'Projects'], Edit: ['Undo', 'Redo'],
+    Window: ['Asset View', 'Console'], Tools: ['Terrain sculpt', 'Play / stop'],
+    Build: ['Builds & exports', 'Export project…'], Select: ['Select tool', 'Move tool', 'Rotate tool', 'Scale tool'],
+    Actor: ['Add box', 'Add water'], Help: ['AI assistant'],
+  };
+  return <nav className="editor-menubar" aria-label="Studio menu bar"><button className="editor-menubar-logo" onClick={onBackToHub} title="Back to projects"><img src="/nexo-mark-white.svg" alt="" /><span><b>NEXO</b><small>ENGINE</small></span></button>{menus.map((menu) => <details className="editor-menu" key={menu}><summary>{menu}</summary><div className="editor-menu-popover">{items[menu].map((item) => <button key={item} onClick={() => run(menu, item)}>{item}</button>)}</div></details>)}<div className="grow" /><span className="editor-menubar-hint">WASD · orbit · build</span><div className="menubar-share"><ShareLink /></div></nav>;
+}
+
+function StudioStatusBar() {
+  const doc = useEditor((s) => s.doc);
+  const perf = useEditor((s) => s.perf);
+  const selected = useEditor((s) => s.selectedIds.length);
+  const saveStatus = useEditor((s) => s.saveStatus);
+  return <footer className="studio-statusbar"><span className="status-ok" /> NEXO Editor <span className="status-divider">/</span> {doc.name}<span className="grow" /><span>{doc.entities.length} actors</span><span>{selected} selected</span><span>{perf?.fps ?? 0} FPS</span><span className="status-save">{saveStatus}</span></footer>;
 }

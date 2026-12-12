@@ -106,6 +106,9 @@ function ChatTab() {
   const pending = useAI((s) => s.pending);
   const approvePlan = useAI((s) => s.approvePlan);
   const discardPlan = useAI((s) => s.discardPlan);
+  const draft = useAI((s) => s.draft);
+  const approveDraft = useAI((s) => s.approveDraft);
+  const rejectDraft = useAI((s) => s.rejectDraft);
   const listRef = useRef<HTMLDivElement | null>(null);
   const ctx = useMemo(() => createRunnerContext(), []);
   // Dev handle for QA: the orchestrator needs a runner context, which only the
@@ -143,6 +146,22 @@ function ChatTab() {
                 <Icon.Warning size={12} /> {serverError ?? 'AI server offline — run `npm run ai:server`.'}
               </div>
             )}
+          </div>
+        )}
+        {draft && (
+          <div className="ai-approval" data-ai-draft style={{ borderColor: 'var(--accent)' }}>
+            <div className="ai-approval-head"><Icon.Info size={12} /> AI backup ready · main scene is unchanged</div>
+            <div className="dim" style={{ fontSize: 10.5, margin: '5px 0 8px' }}>{draft.summary} · {new Date(draft.createdAt).toLocaleString()}</div>
+            <div className="row gap-6">
+              <button className="btn sm primary" onClick={approveDraft} data-ai-approve-draft><Icon.Check size={11} /> Approve as main scene</button>
+              <button className="btn sm" onClick={() => {
+                const blob = new Blob([JSON.stringify(draft.after, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = `nexo-backup-${draft.after.name.replace(/[^a-z0-9-_]/gi, '-')}.json`; a.click();
+                URL.revokeObjectURL(url);
+              }}>Download backup</button>
+              <button className="btn sm danger" onClick={rejectDraft} data-ai-reject-draft>Reject</button>
+            </div>
           </div>
         )}
         {messages.map((m) => (

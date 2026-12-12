@@ -423,33 +423,51 @@ export function createStarterScene(): SceneBlueprint {
     transform: { enabled: true, position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
   });
 
-  const ground = createEntity('ground', {
+  // A simple, sculpted tropical island surrounded by a wide ocean. The terrain
+  // mesh sinks below sea level at its edges, so the waterline hides the boundary
+  // and the view reads as a continuous horizon instead of a square floor.
+  const subdivisions = 64;
+  const islandHeights: number[] = [];
+  for (let z = 0; z <= subdivisions; z++) {
+    for (let x = 0; x <= subdivisions; x++) {
+      const nx = (x / subdivisions - 0.5) * 2;
+      const nz = (z / subdivisions - 0.5) * 2;
+      const r = Math.hypot(nx, nz);
+      const mound = r < 0.15 ? 0.095 : Math.max(0, 0.095 * (1 - (r - 0.15) / 0.21));
+      const softVariation = Math.sin(x * 0.37) * Math.sin(z * 0.29) * 0.0018;
+      islandHeights.push(Math.max(0, mound + (mound > 0 ? softVariation : 0)));
+    }
+  }
+  const ground = createEntity('terrain', {
     id: 'ent_ground',
-    name: 'Ground',
+    name: 'Island · shoreline',
     parentId: root.id,
-    transform: { enabled: true, position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
-    material: makeMaterial('Ground Concrete', {
+    transform: { enabled: true, position: [0, -0.9, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    terrain: { enabled: true, size: 220, subdivisions, heights: islandHeights },
+    material: makeMaterial('Coastal grass & sand', {
       id: 'mat_ground',
-      baseColor: [0.205, 0.2, 0.19],
-      roughness: 0.72,
-      metallic: 0.02,
-      uvScale: [24, 24],
+      baseColor: [0.31, 0.34, 0.22],
+      roughness: 0.94,
+      metallic: 0,
+      uvScale: [8, 8],
     }),
   });
   ground.physics = {
-    enabled: true,
-    bodyType: 'fixed',
-    shape: 'box',
-    mass: 0,
-    friction: 0.8,
-    restitution: 0.05,
-    linearDamping: 0,
-    angularDamping: 0,
-    gravityScale: 1,
-    halfExtents: [30, 0.1, 30],
-    isTrigger: false,
-    lockRotation: false,
+    enabled: true, bodyType: 'fixed', shape: 'trimesh', mass: 0, friction: 0.86,
+    restitution: 0, linearDamping: 0, angularDamping: 0, gravityScale: 1,
+    halfExtents: [55, 2, 55], isTrigger: false, lockRotation: false,
   };
+  const ocean = createEntity('water', {
+    id: 'ent_ocean', name: 'Open ocean', parentId: root.id,
+    transform: { enabled: true, position: [0, 0.02, 0], rotation: [0, 0, 0], scale: [5, 1, 5] },
+    water: {
+      enabled: true, waveHeight: 0.09, waveLength: 28, waveSpeed: 0.46, windForce: 5.5,
+      color: [0.012, 0.12, 0.19], color2: [0.05, 0.33, 0.42], transparency: 0.9,
+      depth: 14, segments: 160, buoyancy: true, density: 1025, drag: 2.8,
+      ripples: true, underwaterColor: [0.004, 0.055, 0.095],
+    },
+  });
+  ocean.physics = { enabled: true, bodyType: 'fixed', shape: 'box', mass: 0, friction: 0.1, restitution: 0, linearDamping: 0, angularDamping: 0, gravityScale: 1, halfExtents: [500, 0.03, 500], isTrigger: true, lockRotation: false };
 
   const blockA = createEntity('box', {
     name: 'Chrome Block',
@@ -556,7 +574,14 @@ export function createStarterScene(): SceneBlueprint {
   });
 
   return {
-    entities: [root, ground, blockA, blockB, emissive, pedestal, sun, fill, camera],
+    entities: [root, ground, ocean, sun, fill, camera],
+    environment: {
+      skybox: 'noon', timeOfDay: 16.15, dayNightCycle: false, weather: 'clear',
+      weatherIntensity: 0.08, windStrength: 0.34, fogDensity: 0.0018,
+      fogColor: [0.72, 0.81, 0.91], atmosphericSky: true, hdrEnvironment: true,
+      waterEnabled: true, sunKelvin: 5750, sunLux: 105000,
+      toneMapping: 'ACES', exposure: 0.98, ssao: true, ssr: true, bloom: true,
+    },
   };
 }
 

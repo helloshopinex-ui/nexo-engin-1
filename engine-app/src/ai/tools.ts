@@ -12,6 +12,7 @@
  * Tools marked `destructive` always require explicit human approval.
  */
 import { useEditor } from '../state/editorStore';
+import { useHtmlGame } from '../state/htmlGameStore';
 import { createEntity } from '../engine/factories';
 import { LIGHTING_PRESETS, findPreset, WATER_LOOKS } from '../engine/lightingPresets';
 import type { Color3, Entity, PrimitiveKind, Vec3 } from '../engine/types';
@@ -316,6 +317,18 @@ export const TOOLS: ToolSpec[] = [
     category: 'runtime',
     description: 'Capture the current viewport as a data URL (used for visual review).',
     params: [],
+  },
+  {
+    name: 'html.inspect',
+    category: 'read',
+    description: 'Read the uploaded HTML game source so you can understand and edit its code. Use this before html.update.',
+    params: [],
+  },
+  {
+    name: 'html.update',
+    category: 'script',
+    description: 'Replace the uploaded HTML game source with corrected complete HTML. The AI result is staged as a backup and is not committed until user approval.',
+    params: [{ name: 'source', type: 'string', required: true, description: 'The complete revised HTML document.' }],
   },
   // --- project ------------------------------------------------------------
   {
@@ -987,6 +1000,20 @@ export async function executeTool(name: string, args: Record<string, unknown>, c
       const shot = ctx.screenshot();
       if (!shot) throw new Error('Viewport is not ready');
       return { dataUrl: shot };
+    }
+    case 'html.inspect': {
+      const game = useEditor.getState().doc.game.htmlGame;
+      if (!game) throw new Error('No HTML game is uploaded. Open the HTML panel and upload a .html file first.');
+      return { name: game.name, size: game.size, source: game.source };
+    }
+    case 'html.update': {
+      const game = useEditor.getState().doc.game.htmlGame;
+      if (!game) throw new Error('No HTML game is uploaded. Upload a .html file first.');
+      const source = String(args.source ?? '');
+      if (!/<html|<!doctype|<body/i.test(source) || source.length < 32) throw new Error('Provide a complete HTML document, not a fragment.');
+      useHtmlGame.getState().setSource(source, { persist: true });
+      useHtmlGame.getState().reload();
+      return { updated: true, name: game.name, bytes: new Blob([source]).size, note: 'This change is staged in the AI backup review. Approve it to make it the main document.' };
     }
     case 'project.save': {
       const res = await ctx.save();

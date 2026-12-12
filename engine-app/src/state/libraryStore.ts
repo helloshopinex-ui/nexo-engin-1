@@ -24,7 +24,7 @@ export interface LibraryEntry extends AssetRecord {
   /** Optional GLB/GLTF, OBJ or texture data URL for instant previews. */
   preview?: string;
   /** Where the file came from — `photo` means the scene-from-photo pipeline made it. */
-  source: 'upload' | 'blender' | 'ai' | 'builtin' | 'photo';
+  source: 'upload' | 'blender' | 'ai' | 'builtin' | 'photo' | 'sketchfab';
   /** Free-form facts the importer learned (triangle count, bbox…). */
   meta?: Record<string, number | string>;
 }
@@ -128,7 +128,7 @@ class LibraryStore {
    * offscreen engine one file at a time; a failure leaves the entry as it was.
    */
   async ensurePreviews(): Promise<void> {
-    const missing = this.state.entries.filter((e) => e.kind === 'model' && !e.preview && !this.previewQueue.has(e.id));
+    const missing = this.state.entries.filter((e) => e.kind === 'model' && (!e.preview || Number(e.meta?.previewResolution ?? 0) < 1024) && !this.previewQueue.has(e.id));
     for (const entry of missing) await this.attachPreview(entry);
   }
 
@@ -152,7 +152,7 @@ class LibraryStore {
       const next: LibraryEntry = {
         ...entry,
         preview: preview.image,
-        meta: { ...(entry.meta ?? {}), triangles: preview.triangles },
+        meta: { ...(entry.meta ?? {}), triangles: preview.triangles, previewResolution: 1024 },
       };
       this.set({ entries: this.state.entries.map((e) => (e.id === entry.id ? next : e)) });
       await this.persist();

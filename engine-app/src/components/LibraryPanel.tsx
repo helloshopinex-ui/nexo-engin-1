@@ -1,11 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { inferKind, library, type LibraryEntry } from '../state/libraryStore';
+import { useEffect, useRef, useState } from 'react';
+import { library, type LibraryEntry } from '../state/libraryStore';
 import { useEditor } from '../state/editorStore';
-import { useEngine } from '../engine/EngineProvider';
 import { Icon } from './Icons';
-import { formatBytes, relativeTime } from '../engine/math';
-
-const MODEL_ACCEPT = '.glb,.gltf,.obj,.stl,.ply,.fbx,.dae,.3ds';
+import { idbGet } from '../storage/db';
+import { unzipSync, strFromU8 } from 'fflate';
 
 /**
  * The 3D library: everything the user ever uploaded, kept in IndexedDB so it is
@@ -13,217 +11,153 @@ const MODEL_ACCEPT = '.glb,.gltf,.obj,.stl,.ply,.fbx,.dae,.3ds';
  * be dropped anywhere on the panel, picked with the button, or dragged straight
  * into the viewport.
  */
+interface SketchModel { uid: string; name: string; viewerUrl?: string; embedUrl?: string; thumbnail?: string; thumbnails?: { images?: { url: string; width?: number }[] }; user?: { displayName?: string; username?: string }; license?: { label?: string }; isDownloadable?: boolean }
+
+function sketchfabImage(model: SketchModel): string | undefined {
+  return model.thumbnail ?? model.thumbnails?.images?.slice().sort((a, b) => (b.width ?? 0) - (a.width ?? 0))[0]?.url;
+}
+
+function SketchfabBrowser({ query, mode, onImported }: { query: string; mode: 'search' | 'likes'; onImported: (entry: LibraryEntry) => void }) {
+  const [token, setToken] = useState('');
+  const [models, setModels] = useState<SketchModel[]>([]);
+  const [previewModel, setPreviewModel] = useState<SketchModel | null>(null);
+  const [nextPage, setNextPage] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const sequence = useRef(0);
+  useEffect(() => { void idbGet<{key:string; value:string}>('kv', 'sketchfab:token').then((v) => { if (v?.value) setToken(v.value); }); }, []);
+  const search = async () => {
+    if (!query.trim()) return;
+    const requestId = ++sequence.current;
+    setBusy('search'); setError(''); setModels([]); setNextPage(null);
+    try {
+      const url = new URL('https://api.sketchfab.com/v3/search');
+      url.searchParams.set('type', 'models'); url.searchParams.set('q', query.trim()); url.searchParams.set('count', '24');
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Sketchfab search returned ${response.status}`);
+      const data = await response.json();
+      if (requestId === sequence.current) { setModels(data.results ?? []); setNextPage(data.next ?? null); }
+    } catch (e) { if (requestId === sequence.current) setError(e instanceof Error ? e.message : String(e)); }
+    finally { if (requestId === sequence.current) setBusy(null); }
+  };
+  useEffect(() => {
+    if (mode !== 'likes') return;
+    let active = true;
+    const loadLikes = async () => {
+      if (!token.trim()) { setModels([]); setError('Add and save your Sketchfab API token to show your liked models.'); return; }
+      try {
+        const auth = token.trim().startsWith('Bearer ') || token.trim().startsWith('Token ') ? token.trim() : `Token ${token.trim()}`;
+        const response = await fetch('https://api.sketchfab.com/v3/me/likes', { headers: { Authorization: auth } });
+        if (!response.ok) throw new Error(`Could not load Sketchfab likes (${response.status}). Check that your saved token is valid.`);
+        const data = await response.json();
+        if (active) { setModels(data.results ?? []); setNextPage(data.next ?? null); setError(''); }
+      } catch (e) { if (active) setError(e instanceof Error ? e.message : String(e)); }
+    };
+    void loadLikes();
+    const interval = window.setInterval(() => { if (document.visibilityState === 'visible') void loadLikes(); }, 30000);
+    const onFocus = () => { if (document.visibilityState === 'visible') void loadLikes(); };
+    window.addEventListener('focus', onFocus);
+    return () => { active = false; window.clearInterval(interval); window.removeEventListener('focus', onFocus); };
+  }, [mode, token]);
+  useEffect(() => {
+    if (mode !== 'search') return;
+    if (!query.trim()) { setModels([]); setNextPage(null); setError(''); setBusy(null); return; }
+    const timer = window.setTimeout(() => void search(), 550);
+    return () => window.clearTimeout(timer);
+    // Search is intentionally debounced while the user types in the one library-wide field.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, mode]);
+  const loadMore = async () => {
+    if (!nextPage || busy) return;
+    setBusy('more');
+    try {
+      const response = await fetch(nextPage);
+      if (!response.ok) throw new Error(`Sketchfab search returned ${response.status}`);
+      const data = await response.json(); setModels((old) => [...old, ...(data.results ?? [])]); setNextPage(data.next ?? null);
+    } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+    finally { setBusy(null); }
+  };
+  const download = async (model: SketchModel) => {
+    if (!token.trim()) { setError('Add your Sketchfab API/OAuth token first. Downloads require your authenticated account and creator permission.'); return; }
+    setBusy(model.uid); setError('');
+    try {
+      const auth = token.trim().startsWith('Bearer ') || token.trim().startsWith('Token ') ? token.trim() : `Token ${token.trim()}`;
+      const response = await fetch(`https://api.sketchfab.com/v3/models/${encodeURIComponent(model.uid)}/download`, { headers: { Authorization: auth } });
+      if (!response.ok) throw new Error(`Sketchfab download request failed (${response.status}); ensure your account is authorized to download this model.`);
+      const data = await response.json();
+      if (!data.gltf?.url) throw new Error('Sketchfab did not provide a glTF download for this model.');
+      const zipResponse = await fetch(data.gltf.url);
+      if (!zipResponse.ok) throw new Error(`Model archive download failed (${zipResponse.status})`);
+      const files = unzipSync(new Uint8Array(await zipResponse.arrayBuffer()));
+      const gltfPath = Object.keys(files).find((p) => p.toLowerCase().endsWith('.gltf'));
+      if (!gltfPath) throw new Error('Downloaded archive has no glTF scene.');
+      const gltf = JSON.parse(strFromU8(files[gltfPath])) as { buffers?: { uri?: string }[]; images?: { uri?: string }[] };
+      const folder = gltfPath.includes('/') ? gltfPath.slice(0, gltfPath.lastIndexOf('/') + 1) : '';
+      const embed = (uri?: string) => {
+        if (!uri || uri.startsWith('data:') || /^(https?:|\/\/)/.test(uri)) return;
+        const bytes = files[folder + decodeURIComponent(uri)];
+        if (!bytes) return;
+        const ext = uri.split('.').pop()?.toLowerCase();
+        const mime = ext === 'bin' ? 'application/octet-stream' : ext === 'png' ? 'image/png' : ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'webp' ? 'image/webp' : 'application/octet-stream';
+        const binary = Array.from(bytes, (b) => String.fromCharCode(b)).join('');
+        return `data:${mime};base64,${btoa(binary)}`;
+      };
+      gltf.buffers?.forEach((b) => { const dataUri = embed(b.uri); if (dataUri) b.uri = dataUri; });
+      gltf.images?.forEach((i) => { const dataUri = embed(i.uri); if (dataUri) i.uri = dataUri; });
+      const filename = `${model.name.replace(/[^a-z0-9-_]+/gi, '-').slice(0,60) || model.uid}.gltf`;
+      const file = new File([JSON.stringify(gltf)], filename, { type: 'model/gltf+json' });
+      const entry = await library.addFile(file, 'sketchfab');
+      if (!entry) throw new Error(library.get().error ?? 'Could not save model in local library.');
+      entry.tags = [...new Set([...entry.tags, 'sketchfab'])];
+      entry.meta = { ...(entry.meta ?? {}), creator: model.user?.displayName ?? model.user?.username ?? 'Sketchfab creator', license: model.license?.label ?? 'Check model page', sourceUrl: model.viewerUrl ?? `https://sketchfab.com/3d-models/${model.uid}` };
+      await library.addRecord(entry); onImported(entry);
+      // Remove a downloaded catalog result from this view; it now lives under Project / Models.
+      setModels((items) => items.filter((item) => item.uid !== model.uid));
+    } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+    finally { setBusy(null); }
+  };
+  if (mode === 'search' && !query.trim()) return null;
+  return <div className="sketchfab-results" data-testid="sketchfab-browser">
+    <div className="row-between"><strong>{mode === 'likes' ? 'Models you liked on Sketchfab' : `Sketchfab matches for “${query}”`}</strong><span className="dim">{busy === 'search' ? 'Searching catalog…' : models.length ? `${models.length} models` : mode === 'likes' ? 'Synced from your account' : 'Sketchfab public catalog'}</span></div>
+    <div className="dim" style={{ fontSize: 9, marginTop: 7 }}>{mode === 'likes' ? 'Automatically checks for new likes every 30 seconds while this tab is open.' : 'Public Sketchfab results · authorized downloads save to Project / Models.'}</div>
+    {error && <div role="alert" style={{ color: 'var(--warn)', fontSize: 10, marginTop: 5 }}>{error}</div>}
+    {busy === 'search' && !models.length && <div className="sketchfab-loading"><span className="spinner" /> Looking through Sketchfab…</div>}
+    {!busy && !error && !models.length && <div className="dim" style={{ padding: '12px 2px', fontSize: 10 }}>{mode === 'likes' ? 'No liked models found yet. Like models in Sketchfab and they will appear here on the next sync.' : 'No matching models. Try another search term.'}</div>}
+    {models.length > 0 && <div className="sketchfab-grid">{models.map((m) => <div key={m.uid} className="sketchfab-card" onClick={() => setPreviewModel(m)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') setPreviewModel(m); }} title="Click to view this model in 3D"><img src={sketchfabImage(m)} alt="" /><div className="sketchfab-card-info"><strong title={m.name}>{m.name}</strong><small>{m.user?.displayName ?? m.user?.username} · {m.license?.label ?? 'check license'}</small><button className="btn xs" onClick={(e) => { e.stopPropagation(); void download(m); }} disabled={busy !== null || !m.isDownloadable}>{busy === m.uid ? 'Saving…' : m.isDownloadable ? 'Download' : 'View only'}</button></div></div>)}</div>}
+    {nextPage && <button className="btn sm" style={{ marginTop: 8, width: '100%' }} onClick={() => void loadMore()} disabled={busy !== null}>{busy === 'more' ? 'Loading…' : 'Load more models'}</button>}
+    {previewModel && <div className="model-preview-backdrop" role="presentation" onClick={() => setPreviewModel(null)}><section className="model-preview-modal" role="dialog" aria-modal="true" aria-label={`${previewModel.name} 3D preview`} onClick={(e) => e.stopPropagation()}><header><div><strong>{previewModel.name}</strong><small>{previewModel.user?.displayName ?? previewModel.user?.username ?? 'Sketchfab creator'} · {previewModel.license?.label ?? 'Check model license'}</small></div><button className="btn xs" onClick={() => setPreviewModel(null)}>Close</button></header><iframe title={`${previewModel.name} interactive 3D model`} src={`https://sketchfab.com/models/${encodeURIComponent(previewModel.uid)}/embed?autostart=1&ui_theme=dark`} allow="autoplay; fullscreen; xr-spatial-tracking; accelerometer; gyroscope; magnetometer" allowFullScreen /></section></div>}
+  </div>;
+}
+
 export function LibraryPanel() {
-  const state = useSyncExternalStore(
-    (cb) => library.subscribe(cb),
-    () => library.get(),
-    () => library.get(),
-  );
   const log = useEditor((s) => s.log);
   const toast = useEditor((s) => s.setToast);
-  const { engine } = useEngine();
-  const [dragging, setDragging] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [libraryQuery, setLibraryQuery] = useState('');
+  const [catalogMode, setCatalogMode] = useState<'search' | 'likes'>('search');
 
   useEffect(() => {
     void library.load();
-    // "My models never disappear" is a promise the browser has to keep, so ask it
-    // for persistent storage the first time the library is opened.
     void library.requestDurable();
   }, []);
 
-  /**
-   * The library shows *models*, and only models.
-   *
-   * No names, no file rows, no type filters: a card is the object itself, rendered
-   * from its own bytes. Textures the pipeline makes (a photo's ground, for example)
-   * are still stored and still usable through the asset panel — they are simply not
-   * what this grid is for.
-   */
-  const entries = useMemo(() => state.entries.filter((e) => e.kind === 'model'), [state.entries]);
-
-  const insert = useCallback(
-    async (entry: LibraryEntry) => {
-      if (!engine) return;
-      if (entry.kind !== 'model') {
-        log('info', 'library', `${entry.name} is a ${entry.kind}; it is stored but not a mesh.`);
-        return;
-      }
-      const file = await library.readFile(entry);
-      if (!file) {
-        toast(`Could not read ${entry.name} from storage`, 'error');
-        return;
-      }
-      const result = await engine.importModel(file);
-      if (!result) {
-        toast(`Could not parse ${entry.name}`, 'error');
-        return;
-      }
-      // Frame it so the insert is always visible — a silent off-camera result is
-      // not an insert.
-      const root = result.meshes[0];
-      if (root) engine.focusObject(root.uniqueId.toString());
-      log('info', 'library', `Inserted ${entry.name} (${result.meshes.length} mesh(es))`);
-      toast(`Inserted ${entry.name}`, 'success');
-    },
-    [engine, log, toast],
-  );
-
-  /**
-   * Saves dropped or picked files.
-   *
-   * Any number of models, saved one after another so a large file cannot starve
-   * the others, and each one is on disk (IndexedDB) before its thumbnail renders.
-   * Non-models are ignored *visually* rather than reported as errors: this panel is
-   * a model shelf, and a photo's ground texture belongs in the asset list.
-   */
-  const addFiles = useCallback(
-    async (files: FileList | File[] | null) => {
-      const list = files ? Array.from(files) : [];
-      const models = list.filter((f) => inferKind(f.name.split('.').pop()?.toLowerCase() ?? '', f.type) === 'model');
-      if (!models.length) {
-        if (list.length) toast('The library stores 3D models (GLB, GLTF, OBJ, STL, PLY).', 'info');
-        return;
-      }
-      let ok = 0;
-      for (const file of models) {
-        const entry = await library.addFile(file);
-        if (entry) {
-          ok += 1;
-          // The library is global; `doc.assets` is the *project's* copy, so the
-          // panel mirrors one record into the open project (deduped by id).
-          const store = useEditor.getState();
-          if (!store.doc.assets.some((a) => a.id === entry.id)) store.addAsset(entry);
-          log('info', 'library', `Saved ${file.name} (${formatBytes(file.size)}) to the library`);
-        }
-      }
-      if (ok) toast(`Added ${ok} model${ok === 1 ? '' : 's'} to the library`, 'success');
-      else if (library.get().error) toast(library.get().error!, 'error');
-    },
-    [log, toast],
-  );
-
   return (
-    <div
-      className="col"
-      style={{ height: '100%', minHeight: 0, position: 'relative' }}
-      data-testid="library-panel"
-      onDragOver={(e) => {
-        e.preventDefault();
-        setDragging(true);
-      }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDragging(false);
-        void addFiles(e.dataTransfer.files);
-      }}
-    >
-      <div className="row gap-4" style={{ padding: '4px 8px', borderBottom: '1px solid var(--line)' }}>
-        <span style={{ fontSize: 11, fontWeight: 650 }}>My models</span>
-        <span className="dim" style={{ fontSize: 10 }} data-testid="library-count">
-          {entries.length} {entries.length === 1 ? 'model' : 'models'}
-        </span>
+    <div className="col sketchfab-only-view" style={{ height: '100%', minHeight: 0 }} data-testid="library-panel">
+      <div className="library-toolbar">
+        <div className="row gap-6"><span className="library-title">Sketchfab Asset View</span><span className="chip">{catalogMode === 'likes' ? 'MY LIKES' : 'CATALOG'}</span></div>
+        <div className="row gap-4"><button className={`btn xs ${catalogMode === 'search' ? 'active' : ''}`} onClick={() => setCatalogMode('search')}>Search</button><button className={`btn xs ${catalogMode === 'likes' ? 'active' : ''}`} onClick={() => setCatalogMode('likes')}>♥ My likes</button></div>
+        {catalogMode === 'search' && <label className="library-search"><Icon.Search size={12} /><input value={libraryQuery} onChange={(e) => setLibraryQuery(e.target.value)} placeholder="Search Sketchfab models…" aria-label="Search Sketchfab models" /><kbd>/</kbd></label>}
         <div className="grow" />
-        <span
-          className="dim"
-          style={{ fontSize: 9.5 }}
-          title={
-            state.durable
-              ? 'This browser granted persistent storage: the library survives reloads, restarts and cache clears.'
-              : 'The browser has not granted persistent storage yet; models are still saved in this browser\'s database.'
-          }
-        >
-          {state.durable ? '● saved on this device' : '○ device storage'}
-          {state.usage && state.usage.quota > 0
-            ? ` · ${formatBytes(state.usage.usage)} of ${formatBytes(state.usage.quota)}`
-            : ''}
-        </span>
-        <button className="btn sm" onClick={() => inputRef.current?.click()} disabled={state.busy !== null}>
-          {state.busy ? <span className="spinner" /> : <Icon.Upload size={12} />} Add models
-        </button>
-        <input
-          ref={inputRef} type="file" multiple accept={MODEL_ACCEPT} style={{ display: 'none' }}
-          aria-label="Upload 3D model files" onChange={(e) => void addFiles(e.target.files)}
-        />
+        <span className="dim" style={{ fontSize: 9 }}>{catalogMode === 'likes' ? 'Your Sketchfab favorites sync automatically' : 'Search results appear here · downloads go to Project / Models'}</span>
       </div>
 
-      {state.error && (
-        <div className="row" style={{ padding: '4px 8px', fontSize: 10.5, color: 'var(--warn, #d9a441)', gap: 6 }}>
-          <Icon.Warning size={11} /> {state.error}
-          <button className="icon-btn" style={{ width: 16, height: 16 }} onClick={() => library.dismissError()} aria-label="Dismiss">×</button>
-        </div>
-      )}
+      <SketchfabBrowser query={libraryQuery} mode={catalogMode} onImported={(entry) => {
+        const store = useEditor.getState();
+        if (!store.doc.assets.some((asset) => asset.id === entry.id)) store.addAsset(entry);
+        log('info', 'library', `Saved Sketchfab model ${entry.name} to Project / Models`);
+        toast(`Downloaded ${entry.name} · saved in Project / Models`, 'success');
+      }} />
 
-      {entries.length === 0 ? (
-        <div className="empty-state" style={{ padding: 22, textAlign: 'center' }}>
-          <Icon.CubeBox size={22} style={{ color: 'var(--text-4)' }} />
-          <div style={{ fontSize: 12, fontWeight: 600, marginTop: 6 }}>
-            {state.loaded ? 'No models yet' : 'Loading your models…'}
-          </div>
-          <div className="dim" style={{ fontSize: 10.5, marginTop: 3, lineHeight: 1.5 }}>
-            Drop GLB, GLTF, OBJ, STL or PLY files anywhere in this panel.<br />
-            Each model shows itself, stays on this device and is never deleted —<br />
-            not by a reload, not by a restart.
-          </div>
-        </div>
-      ) : (
-        <div className="panel-body" style={{ padding: 8 }} data-testid="library-grid">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 8 }}>
-            {entries.map((entry) => (
-              <div
-                key={entry.id}
-                className="card clickable"
-                data-library-id={entry.id}
-                data-library-name={entry.name}
-                draggable
-                // The card is the model: clicking inserts it, dragging drops it into
-                // the viewport. No name is printed anywhere in the grid.
-                title={`Insert this model · ${formatBytes(entry.size)} · saved ${relativeTime(entry.createdAt)}`}
-                aria-label="Insert this model into the scene"
-                onDragStart={(e) => {
-                  e.dataTransfer.setData('application/x-nexo-library', entry.id);
-                  e.dataTransfer.effectAllowed = 'copy';
-                }}
-                onClick={() => void insert(entry)}
-                style={{ position: 'relative', overflow: 'hidden', background: 'var(--bg-1)' }}
-              >
-                <div style={{ aspectRatio: '1 / 1', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
-                  {entry.preview ? (
-                    <img
-                      src={entry.preview}
-                      alt="3D model"
-                      draggable={false}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                    />
-                  ) : (
-                    <span style={{ color: 'var(--text-4)' }}>{kindIcon(entry.kind)}</span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {dragging && (
-        <div
-          style={{
-            position: 'absolute', inset: 6, border: '1px dashed var(--accent)', borderRadius: 6,
-            background: 'color-mix(in srgb, var(--accent) 8%, transparent)', display: 'grid', placeItems: 'center',
-            pointerEvents: 'none', fontSize: 12, fontWeight: 600,
-          }}
-        >
-          Drop to save in your library
-        </div>
-      )}
+      {catalogMode === 'search' && !libraryQuery.trim() && <div className="catalog-start-state"><Icon.Search size={21} /><strong>Search the Sketchfab catalog</strong><span>Type a model name above. Click a result to inspect it in 3D, or use Download to add it to Project / Models.</span></div>}
     </div>
   );
-}
-
-function kindIcon(kind: LibraryEntry['kind']) {
-  if (kind === 'model') return <Icon.CubeBox size={20} />;
-  if (kind === 'texture' || kind === 'hdr') return <Icon.Image size={20} />;
-  if (kind === 'audio') return <Icon.Volume size={20} />;
-  return <Icon.Folder size={20} />;
 }

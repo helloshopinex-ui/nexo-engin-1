@@ -2,6 +2,7 @@ import { useEditor } from '../state/editorStore';
 import { Icon } from './Icons';
 import { HierarchyPanel } from './HierarchyPanel';
 import { AssetPanel as AssetsPanel } from './BottomPanels';
+import { ProjectSourcesPanel } from './ProjectSourcesPanel';
 import type { LeftTab } from '../state/editorStore';
 
 const TABS: { id: LeftTab; label: string; icon: keyof typeof Icon }[] = [
@@ -57,7 +58,7 @@ export function LeftPanel() {
           );
         })}
       </div>
-      {tab === 'hierarchy' && <HierarchyPanel />}
+      {tab === 'hierarchy' && <div className="left-workspace-split"><div className="left-outliner"><HierarchyPanel /></div><ProjectSourcesPanel /></div>}
       {tab === 'assets' && (
         <div style={{ flex: 1, minHeight: 0 }}>
           <AssetsPanel />

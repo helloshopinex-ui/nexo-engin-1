@@ -160,17 +160,33 @@ export function ProjectHub({
           </div>
         )}
 
-        <div className="row-between" style={{ maxWidth: 1180, marginBottom: 12 }}>
+        <section className="hub-hero">
+          <div className="hub-hero-content">
+            <div className="hub-kicker"><span className="hub-kicker-dot" /> NEXO ENGINE · CREATOR STUDIO</div>
+            <h1>Build worlds.<br /><span>Make them feel real.</span></h1>
+            <p>A complete 3D game studio for scenes, assets, weather, physics and AI-assisted creation.</p>
+            <div className="row gap-8" style={{ marginTop: 18 }}>
+              <button className="btn primary hub-cta" onClick={() => create(true)} disabled={busy === 'create'}><Icon.Plus size={13} /> Start creating</button>
+              <button className="btn hub-secondary" onClick={() => create(false)} disabled={busy === 'create'}><Icon.File size={12} /> Blank project</button>
+            </div>
+          </div>
+          <div className="hub-hero-stats">
+            <div><strong>{projects?.length ?? '—'}</strong><span>Projects</span></div>
+            <i />
+            <div><strong>Local</strong><span>Private workspace</span></div>
+            <i />
+            <div><strong>AI + 3D</strong><span>Ready to build</span></div>
+          </div>
+        </section>
+
+        <div className="row-between hub-section-head">
           <div>
-            <h1 style={{ fontSize: 17, margin: 0, fontWeight: 650 }}>Projects</h1>
-            <p className="dim" style={{ margin: '2px 0 0', fontSize: 11 }}>
-              {projects === null ? 'Loading…' : `${projects.length} project${projects.length === 1 ? '' : 's'} stored on this device`}
+            <h2>Recent projects</h2>
+            <p className="dim" style={{ marginTop: 3, fontSize: 11 }}>
+              {projects === null ? 'Loading your workspace…' : `${projects.length} project${projects.length === 1 ? '' : 's'} on this device`}
             </p>
           </div>
           <div className="row gap-4">
-            <button className="btn xs" onClick={() => create(false)} disabled={busy === 'create'}>
-              <Icon.File size={10} /> Blank scene
-            </button>
             <button className="btn xs" onClick={() => void refresh()}><Icon.Refresh size={10} /> Refresh</button>
           </div>
         </div>
